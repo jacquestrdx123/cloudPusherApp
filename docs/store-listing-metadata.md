@@ -15,8 +15,8 @@ Ready-to-paste copy. The document has two halves:
 # APP STORE CONNECT (iOS)
 
 - Bundle ID: `com.cloudpusher.receiver`
-- Privacy policy URL: https://cloudpusher-backend.on-forge.com/privacy
-- Support URL: https://cloudpusher-backend.on-forge.com/support
+- Privacy policy URL: https://cloud-pusher-api.heartbeatnetworks.com/privacy
+- Support URL: https://cloud-pusher-api.heartbeatnetworks.com/support
   (dedicated support page — keep this URL online during App Review)
 - Marketing URL (optional): leave blank
 
@@ -122,7 +122,7 @@ REGISTRATION
 
 All sign in, registration, and account deletion happens inside the app. No purchases or subscriptions are offered.
 
-Support: https://cloudpusher-backend.on-forge.com/support
+Support: https://cloud-pusher-api.heartbeatnetworks.com/support
 ```
 
 ## App Privacy questionnaire — DRAFT based on live privacy policy
@@ -204,7 +204,7 @@ Reply here with any issues — screenshots welcome. Thanks for testing!
 # GOOGLE PLAY (do not paste into App Store Connect)
 
 - Application ID: `africa.ncloud.pusher`
-- Privacy policy URL: https://cloudpusher-backend.on-forge.com/privacy
+- Privacy policy URL: https://cloud-pusher-api.heartbeatnetworks.com/privacy
 
 ## Short description (80 chars)
 Instant push notifications with a rich, offline inbox.
