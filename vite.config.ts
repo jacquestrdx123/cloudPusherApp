@@ -12,7 +12,7 @@ export default defineConfig({
     proxy: {
       // Proxy API calls during local Vite dev to avoid CORS.
       '/api': {
-        target: 'https://cloudpusher-backend.on-forge.com',
+        target: 'https://cloud-pusher-api.heartbeatnetworks.com',
         changeOrigin: true,
         secure: true,
       },

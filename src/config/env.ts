@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import firebaseJson from '../../firebase.json'
 
 /** Default API host for native builds, PWA, and production. */
-export const API_ORIGIN = 'https://cloudpusher-backend.on-forge.com'
+export const API_ORIGIN = 'https://cloud-pusher-api.heartbeatnetworks.com'
 
 type FirebaseJson = typeof firebaseJson & { vapidKey?: string }
 
@@ -15,7 +15,7 @@ function resolveApiBaseUrl(): string {
     return override
   }
 
-  // Native (iOS/Android) always talks to Forge — including live-reload / DEV builds.
+  // Native (iOS/Android) always talks to the production API — including live-reload / DEV builds.
   if (Capacitor.isNativePlatform()) {
     return API_ORIGIN
   }

@@ -22,8 +22,8 @@ Generated graphic assets live in `store-assets/`.
 | Privacy / Data-safety answers | ✅ drafted | ✅ drafted |
 | **Screenshots** | ⬜ capture on device | ⬜ capture on device |
 
-Privacy policy: https://cloudpusher-backend.on-forge.com/privacy
-Support: https://cloudpusher-backend.on-forge.com/support
+Privacy policy: https://cloud-pusher-api.heartbeatnetworks.com/privacy
+Support: https://cloud-pusher-api.heartbeatnetworks.com/support
 
 ---
 
@@ -45,7 +45,7 @@ iPadOS 26.6.1). What was done for build 4:
    limited separately (`PUSH_LOGIN_RATE_LIMIT`, default 10/min) with a readable
    message, and the app no longer shows raw `Request failed (N)` errors.
 3. **Guideline 1.5 — Support URL** —
-   `https://cloudpusher-backend.on-forge.com/support` must load and show the
+   `https://cloud-pusher-api.heartbeatnetworks.com/support` must load and show the
    contact e-mail. Keep the Forge site up for the whole review.
 
 ### Demo accounts for App Review
@@ -84,7 +84,7 @@ Thank you for the review. This resubmission uses a new build, 1.1 (4).
    credentials on an iPad Air 11-inch. Please retry with the new credentials.
 
 3. Guideline 1.5: The Support URL
-   https://cloudpusher-backend.on-forge.com/support is live and includes help
+   https://cloud-pusher-api.heartbeatnetworks.com/support is live and includes help
    for sign in, registration, and account deletion, plus a contact form and a
    direct support e-mail address.
 
@@ -115,7 +115,7 @@ submitting the new binary:
    credentials must actually sign in. If the API is unreachable the app now
    shows an alert (it no longer fails silently).
 4. **Guideline 1.5 — Support URL** — Set Support URL to
-   `https://cloudpusher-backend.on-forge.com/support` and keep that host up
+   `https://cloud-pusher-api.heartbeatnetworks.com/support` and keep that host up
    during review. Deploy the `push-service` support page first.
 
 ### Reply you can paste in App Store Connect
@@ -134,7 +134,7 @@ Thank you for the review.
    the API host was offline. Please retry with the demo credentials provided
    in the review notes.
 
-4. The Support URL is now https://cloudpusher-backend.on-forge.com/support
+4. The Support URL is now https://cloud-pusher-api.heartbeatnetworks.com/support
    and is a dedicated help page (sign in, registration, account deletion,
    and contact).
 ```

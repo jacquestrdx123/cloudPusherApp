@@ -30,7 +30,7 @@ npm run dev
 
 **Register** with company slug + name + email + mobile + password. A company admin must approve you (Filament **Registrations**, or the app **Approvals** tab).
 
-**Sign in** with mobile number + password. The API host is hardcoded to `https://cloudpusher-backend.on-forge.com`. In `npm run dev`, API calls are proxied to avoid CORS. After login the app stores your company from the authenticated user. Device preferences live under **Settings**.
+**Sign in** with mobile number + password. The API host is hardcoded to `https://cloud-pusher-api.heartbeatnetworks.com`. In `npm run dev`, API calls are proxied to avoid CORS. After login the app stores your company from the authenticated user. Device preferences live under **Settings**.
 
 ## Environment variables
 
