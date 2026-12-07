@@ -33,7 +33,9 @@
                   autocomplete="current-password"
                   :disabled="busy"
                   @keydown.enter="signIn"
-                />
+                >
+                  <ion-input-password-toggle slot="end" />
+                </ion-input>
               </ion-item>
             </ion-list>
 
@@ -75,6 +77,7 @@ import {
   IonButton,
   IonContent,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonList,
   IonPage,
