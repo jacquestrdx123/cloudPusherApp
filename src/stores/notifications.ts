@@ -177,6 +177,13 @@ export const useNotificationStore = defineStore('notifications', {
       }))
     },
 
+    /** For screens that can open before the inbox tab has loaded the cache. */
+    async hydrateFromCacheIfEmpty(): Promise<void> {
+      if (this.items.length === 0) {
+        await this.hydrateFromCache()
+      }
+    },
+
     async persistCache(): Promise<void> {
       await saveCachedInbox(JSON.stringify(this.items.slice(0, 200)))
     },

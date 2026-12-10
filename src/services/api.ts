@@ -13,6 +13,12 @@ import type {
   PaginatedResponse,
   UserRegistrationItem,
 } from '@/types/notification'
+import type {
+  ChatConversationItem,
+  ChatMessageItem,
+  ChatMessagePayload,
+  ChatReceiptItem,
+} from '@/types/chat'
 
 export const REQUEST_TIMEOUT_MS = 15_000
 
@@ -488,4 +494,95 @@ export async function revokeInvitation(settings: AppSettings, invitationId: numb
     { method: 'DELETE' },
     settings.accessToken,
   )
+}
+
+export async function fetchChats(
+  settings: AppSettings,
+  companySlug: string,
+): Promise<ChatConversationItem[]> {
+  const response = await request<{ data: ChatConversationItem[] }>(
+    companyUrl(companySlug, '/chats'),
+    { method: 'GET' },
+    settings.accessToken,
+  )
+
+  return response.data
+}
+
+export async function openDirectChat(
+  settings: AppSettings,
+  companySlug: string,
+  userId: number,
+): Promise<ChatConversationItem> {
+  const response = await request<{ data: ChatConversationItem }>(
+    companyUrl(companySlug, '/chats/direct'),
+    {
+      method: 'POST',
+      body: JSON.stringify({ user_id: userId }),
+    },
+    settings.accessToken,
+  )
+
+  return response.data
+}
+
+export async function fetchChatMessages(
+  settings: AppSettings,
+  companySlug: string,
+  conversationId: number,
+  beforeId?: number,
+): Promise<ChatMessageItem[]> {
+  const query = beforeId ? `?before_id=${beforeId}` : ''
+  const response = await request<{ data: ChatMessageItem[] }>(
+    companyUrl(companySlug, `/chats/${conversationId}/messages${query}`),
+    { method: 'GET' },
+    settings.accessToken,
+  )
+
+  return response.data
+}
+
+export async function sendChatMessage(
+  settings: AppSettings,
+  companySlug: string,
+  conversationId: number,
+  payload: ChatMessagePayload,
+): Promise<ChatMessageItem> {
+  const response = await request<{ data: ChatMessageItem }>(
+    companyUrl(companySlug, `/chats/${conversationId}/messages`),
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+    settings.accessToken,
+  )
+
+  return response.data
+}
+
+export async function markChatRead(
+  settings: AppSettings,
+  companySlug: string,
+  conversationId: number,
+): Promise<void> {
+  await request(
+    companyUrl(companySlug, `/chats/${conversationId}/read`),
+    { method: 'POST' },
+    settings.accessToken,
+  )
+}
+
+export async function fetchChatReceipts(
+  settings: AppSettings,
+  companySlug: string,
+  conversationId: number,
+  messageId: number,
+): Promise<ChatReceiptItem[]> {
+  const response = await request<{ data: ChatReceiptItem[] }>(
+    companyUrl(companySlug, `/chats/${conversationId}/messages/${messageId}/receipts`),
+    { method: 'GET' },
+    settings.accessToken,
+  )
+
+  return response.data
 }
