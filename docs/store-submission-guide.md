@@ -32,11 +32,17 @@ Support: https://cloud-pusher-api.heartbeatnetworks.com/support
 Built on 10 December 2026 from `release/1.2`: Android `versionCode 3` /
 `versionName 1.2`, iOS 1.2 build 6. The chat backend is already live.
 
+Rebuilt the same day as Android `versionCode 4` and iOS 1.2 build 7: the compose
+tab is now called **Push** instead of Send, so it is not confused with Chats.
+Submit these builds, not 3 / 6. The review notes in the metadata doc say "Push
+tab"; the notes saved in App Store Connect for 1.1 keep "Send tab" while 1.1 is
+in review.
+
 - **Android**: upload `cloudpusher-1.2.aab` as a new release on the closed testing
   track in Play Console. It replaces 1.1 for testers.
-- **iOS**: in Xcode → Window → Organizer, select "cloudPusher 1.2 (6)" →
+- **iOS**: in Xcode → Window → Organizer, select "cloudPusher 1.2 (7)" →
   **Distribute App** → App Store Connect. Create version 1.2 in App Store Connect
-  once 1.1 has been approved, select build 6, and paste "What's New (v1.2)" and the
+  once 1.1 has been approved, select build 7, and paste "What's New (v1.2)" and the
   updated App Review notes from [store-listing-metadata.md](store-listing-metadata.md).
 - Before submitting, test on a real iPhone and Android phone: tap a chat push to
   open the conversation, and receive a chat push while the app is open.

@@ -2,7 +2,7 @@
   <ion-page>
     <ion-header class="ion-no-border">
       <ion-toolbar>
-        <ion-title>Send</ion-title>
+        <ion-title>Push</ion-title>
         <ion-buttons slot="end">
           <ion-button :disabled="loadingRecipients" aria-label="Refresh" @click="loadRecipients">
             <ion-icon slot="icon-only" :icon="refreshOutline" />
@@ -42,7 +42,7 @@
               </ion-select>
             </ion-item>
 
-            <ion-list-header>Send to</ion-list-header>
+            <ion-list-header>Push to</ion-list-header>
             <ion-item lines="none">
               <ion-segment :value="audience" :disabled="sending" @ionChange="onAudienceChange">
                 <ion-segment-button value="people">
@@ -165,14 +165,14 @@
         <div class="compose-actions">
           <ion-button expand="block" size="large" :disabled="!canSend" @click="confirmAndSend">
             <ion-icon slot="start" :icon="paperPlaneOutline" />
-            {{ sending ? 'Sending…' : sendLabel }}
+            {{ sending ? 'Pushing…' : sendLabel }}
           </ion-button>
         </div>
       </div>
 
       <ion-alert
         :is-open="confirmBroadcastOpen"
-        header="Send to everyone?"
+        header="Push to everyone?"
         :message="`Everyone in ${activeCompanyName} will get a push notification.`"
         :buttons="confirmButtons"
         @didDismiss="confirmBroadcastOpen = false"
@@ -286,21 +286,21 @@ const canSend = computed(
 
 const sendLabel = computed(() => {
   if (audience.value === 'broadcast') {
-    return 'Send to everyone'
+    return 'Push to everyone'
   }
 
   if (audience.value === 'group') {
-    return 'Send to group'
+    return 'Push to group'
   }
 
   const count = selectedUserIds.value.length
 
-  return count ? `Send to ${count} ${count === 1 ? 'person' : 'people'}` : 'Send'
+  return count ? `Push to ${count} ${count === 1 ? 'person' : 'people'}` : 'Push'
 })
 
 const confirmButtons = [
   { text: 'Cancel', role: 'cancel' },
-  { text: 'Send', role: 'confirm', handler: () => void send() },
+  { text: 'Push', role: 'confirm', handler: () => void send() },
 ]
 
 function showToast(message: string, color: 'success' | 'danger'): void {
