@@ -207,11 +207,12 @@ async function openExternalUrl(): Promise<void> {
 
 .notification-media {
   display: block;
-  width: 100%;
-  max-height: 320px;
+  width: auto;
+  max-width: 100%;
+  max-height: 160px;
   margin: 0 0 1rem;
   border-radius: calc(var(--cp-radius) - 4px);
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .detail__body {
