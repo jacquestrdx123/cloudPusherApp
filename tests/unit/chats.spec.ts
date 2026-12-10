@@ -7,7 +7,12 @@ import {
   openDirectChat,
   sendChatMessage,
 } from '@/services/api'
-import { contextLabel, formatChatTime, previewText } from '@/services/chatFormat'
+import {
+  contextLabel,
+  formatChatTime,
+  previewText,
+  sharedNotificationView,
+} from '@/services/chatFormat'
 import { sortConversations, useChatStore } from '@/stores/chats'
 import type { ChatConversation, ChatConversationItem, ChatMessageItem } from '@/types/chat'
 import type { AppSettings } from '@/types/notification'
@@ -190,5 +195,62 @@ describe('chat formatting', () => {
     expect(formatChatTime('2026-12-10T09:30:00', now)).toMatch(/9.30|09.30/)
     expect(formatChatTime('2026-12-01T09:30:00', now)).toMatch(/1/)
     expect(formatChatTime('2026-12-01T09:30:00', now)).not.toMatch(/30/)
+  })
+})
+
+describe('sharedNotificationView', () => {
+  it('gives a chat member the picture, link and sender of a notification they never received', () => {
+    const view = sharedNotificationView({
+      kind: 'forward',
+      push_notification_id: 9,
+      title: 'New price list',
+      body: 'Effective Monday.',
+      payload: {
+        image: 'https://example.com/prices.png',
+        url: 'https://example.com/prices',
+        url_label: 'View prices',
+        sender_name: 'Lerato',
+      },
+      sent_at: '2026-12-10T10:00:00.000000Z',
+    })
+
+    expect(view).toEqual({
+      title: 'New price list',
+      body: 'Effective Monday.',
+      senderName: 'Lerato',
+      mediaUrl: 'https://example.com/prices.png',
+      link: { url: 'https://example.com/prices', label: 'View prices' },
+      sentAt: '2026-12-10T10:00:00.000000Z',
+    })
+  })
+
+  it('still opens with the quoted title and body when the server sent no details', () => {
+    const view = sharedNotificationView({
+      kind: 'reference',
+      push_notification_id: null,
+      title: 'xvwbtq',
+      body: null,
+    })
+
+    expect(view).toEqual({
+      title: 'xvwbtq',
+      body: '',
+      senderName: null,
+      mediaUrl: null,
+      link: null,
+      sentAt: null,
+    })
+  })
+
+  it('ignores links that are not https', () => {
+    const view = sharedNotificationView({
+      kind: 'forward',
+      push_notification_id: 1,
+      title: 'T',
+      body: 'B',
+      payload: { url: 'javascript:alert(1)' },
+    })
+
+    expect(view.link).toBeNull()
   })
 })

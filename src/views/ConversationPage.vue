@@ -138,6 +138,48 @@
         </ion-content>
       </ion-modal>
 
+      <ion-modal
+        :is-open="sharedNotification !== null"
+        :initial-breakpoint="0.75"
+        :breakpoints="[0, 0.75, 1]"
+        @didDismiss="sharedNotification = null"
+      >
+        <ion-header class="ion-no-border">
+          <ion-toolbar>
+            <ion-title>Shared notification</ion-title>
+            <ion-buttons slot="end">
+              <ion-button @click="sharedNotification = null">Close</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content>
+          <article v-if="sharedNotification" class="shared">
+            <h1>{{ sharedNotification.title }}</h1>
+            <p v-if="sharedNotification.senderName" class="shared__sender">
+              From {{ sharedNotification.senderName }}
+            </p>
+            <img
+              v-if="sharedNotification.mediaUrl"
+              class="shared__media"
+              :src="sharedNotification.mediaUrl"
+              alt=""
+            />
+            <p v-if="sharedNotification.body" class="shared__body">{{ sharedNotification.body }}</p>
+            <ion-button
+              v-if="sharedNotification.link"
+              expand="block"
+              class="shared__link"
+              @click="openInAppBrowser(sharedNotification.link.url)"
+            >
+              {{ sharedNotification.link.label }}
+            </ion-button>
+            <p v-if="sharedNotification.sentAt" class="shared__time">
+              Sent {{ new Date(sharedNotification.sentAt).toLocaleString() }}
+            </p>
+          </article>
+        </ion-content>
+      </ion-modal>
+
       <ion-toast
         :is-open="Boolean(toastMessage)"
         :message="toastMessage ?? ''"
@@ -226,7 +268,13 @@ import {
   markChatRead,
   sendChatMessage,
 } from '@/services/api'
-import { contextLabel, formatChatTime } from '@/services/chatFormat'
+import { openInAppBrowser } from '@/services/browser'
+import {
+  contextLabel,
+  formatChatTime,
+  sharedNotificationView,
+  type SharedNotificationView,
+} from '@/services/chatFormat'
 import { setActiveChat } from '@/services/push'
 import { useChatStore } from '@/stores/chats'
 import { useNotificationStore } from '@/stores/notifications'
@@ -259,6 +307,7 @@ const sending = ref(false)
 const attachment = ref<ChatAttachment | null>(null)
 const pickerOpen = ref(false)
 const infoMessage = ref<ChatMessageItem | null>(null)
+const sharedNotification = ref<SharedNotificationView | null>(null)
 const receipts = ref<ChatReceiptItem[]>([])
 const loadingInfo = ref(false)
 const toastMessage = ref<string | null>(null)
@@ -492,13 +541,20 @@ function receiptText(receipt: ChatReceiptItem): string {
   return 'Sent, not delivered yet'
 }
 
-/** Jump from a quoted notification to the full notification, when this device has it. */
+/**
+ * Open a quoted notification: the full inbox entry when this person received
+ * it, otherwise the copy that was shared into the chat.
+ */
 async function openQuotedNotification(message: ChatMessageItem): Promise<void> {
-  const pushId = message.context?.push_notification_id
+  if (!message.context) {
+    return
+  }
+
+  const pushId = message.context.push_notification_id
   const item = pushId ? notificationStore.findByPushNotificationId(pushId) : undefined
 
   if (!item) {
-    toastMessage.value = 'This notification is not in your inbox.'
+    sharedNotification.value = sharedNotificationView(message.context)
 
     return
   }
@@ -602,6 +658,45 @@ onIonViewWillLeave(() => {
   margin: 0.15rem 0 0;
   color: var(--ion-color-medium);
   font-size: 0.7rem;
+}
+
+.shared {
+  padding: 0.5rem 1.1rem 1.5rem;
+}
+
+.shared h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.shared__sender,
+.shared__time {
+  margin: 0 0 0.9rem;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+}
+
+.shared__media {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 160px;
+  margin: 0 0 1rem;
+  border-radius: calc(var(--cp-radius) - 4px);
+  object-fit: contain;
+}
+
+.shared__body {
+  margin: 0 0 1rem;
+  color: var(--cp-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.shared__link {
+  margin: 0 0 1rem;
 }
 
 .quote {

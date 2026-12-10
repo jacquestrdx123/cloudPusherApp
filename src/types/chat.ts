@@ -7,6 +7,10 @@ export interface ChatMessageContext {
   push_notification_id: number | null
   title: string | null
   body: string | null
+  /** Data of the quoted notification (picture, link, sender); absent on older servers or once it is removed. */
+  payload?: Record<string, unknown> | null
+  /** When the quoted notification was sent. */
+  sent_at?: string | null
 }
 
 export interface ChatMessageItem {
