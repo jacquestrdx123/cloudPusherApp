@@ -32,6 +32,22 @@
         >
           {{ urlLabel }}
         </ion-button>
+        <div v-if="canShare" class="detail__chat">
+          <ion-button
+            v-if="canReply"
+            fill="outline"
+            size="small"
+            :disabled="openingChat"
+            @click="replyInChat"
+          >
+            <ion-icon slot="start" :icon="arrowUndoOutline" />
+            Reply in chat
+          </ion-button>
+          <ion-button fill="outline" size="small" :disabled="openingChat" @click="forwardToChat">
+            <ion-icon slot="start" :icon="arrowRedoOutline" />
+            Forward to chat
+          </ion-button>
+        </div>
         <div class="detail__times">
           <span>Delivered {{ formattedDeliveredAt }}</span>
           <span v-if="notification.readAt">Read {{ formattedReadAt }}</span>
@@ -49,6 +65,14 @@
           </ion-item>
         </ion-list>
       </div>
+
+      <ion-toast
+        :is-open="Boolean(toastMessage)"
+        :message="toastMessage ?? ''"
+        color="danger"
+        duration="3000"
+        @didDismiss="toastMessage = null"
+      />
     </ion-content>
 
     <ion-content v-else>
@@ -61,8 +85,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { arrowRedoOutline, arrowUndoOutline } from 'ionicons/icons'
+import { useSettings } from '@/composables/useSettings'
+import { describeRequestFailure, openDirectChat } from '@/services/api'
+import { useChatStore } from '@/stores/chats'
 import { openInAppBrowser } from '@/services/browser'
 import {
   IonBackButton,
@@ -70,12 +98,14 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
   IonListHeader,
   IonPage,
   IonTitle,
+  IonToast,
   IonToolbar,
 } from '@ionic/vue'
 import { notificationSenderName, useNotificationStore } from '@/stores/notifications'
@@ -84,7 +114,12 @@ import { extractMediaUrl } from '@/services/media'
 const HIDDEN_PAYLOAD_KEYS = new Set(['url', 'url_label', 'sender_id', 'sender_name'])
 
 const route = useRoute()
+const router = useRouter()
 const store = useNotificationStore()
+const chatStore = useChatStore()
+const { settings } = useSettings()
+const openingChat = ref(false)
+const toastMessage = ref<string | null>(null)
 
 const notification = computed(() =>
   store.findByRouteId(String(route.params.id)),
@@ -93,6 +128,74 @@ const notification = computed(() =>
 const mediaUrl = computed(() => extractMediaUrl(notification.value?.payload))
 
 const senderName = computed(() => notificationSenderName(notification.value?.payload))
+
+/** Company the notification was sent in; chats about it must be in the same company. */
+const chatCompany = computed(() => {
+  const companies = settings.value?.companies ?? []
+  const slug = notification.value?.companySlug
+
+  return (
+    companies.find((company) => company.slug === slug) ??
+    companies.find((company) => company.id === notification.value?.companyId) ??
+    (companies.length === 1 ? companies[0] : undefined)
+  )
+})
+
+const canShare = computed(
+  () => Boolean(chatCompany.value) && notification.value?.pushNotificationId != null,
+)
+
+const senderId = computed((): number | null => {
+  const value = Number(notification.value?.payload?.sender_id)
+
+  return Number.isFinite(value) && value > 0 ? value : null
+})
+
+/** Only messages from a colleague can be answered; system notifications have no sender. */
+const canReply = computed(
+  () => canShare.value && senderId.value !== null && senderId.value !== settings.value?.userId,
+)
+
+async function replyInChat(): Promise<void> {
+  const company = chatCompany.value
+
+  if (!settings.value || !company || senderId.value === null || !notification.value) {
+    return
+  }
+
+  openingChat.value = true
+
+  try {
+    const chat = chatStore.upsert(
+      await openDirectChat(settings.value, company.slug, senderId.value),
+      company.slug,
+      company.name,
+    )
+
+    await router.push({
+      path: `/tabs/chats/${encodeURIComponent(company.slug)}/${chat.id}`,
+      query: { attach: String(notification.value.pushNotificationId), kind: 'reply' },
+    })
+  } catch (error) {
+    toastMessage.value = describeRequestFailure(error)
+  } finally {
+    openingChat.value = false
+  }
+}
+
+async function forwardToChat(): Promise<void> {
+  if (!chatCompany.value || !notification.value) {
+    return
+  }
+
+  await router.push({
+    path: '/tabs/chats',
+    query: {
+      attach: String(notification.value.pushNotificationId),
+      company: chatCompany.value.slug,
+    },
+  })
+}
 
 const externalUrl = computed((): string | null => {
   const value = notification.value?.payload?.url
@@ -222,6 +325,13 @@ async function openExternalUrl(): Promise<void> {
 }
 
 .detail__link {
+  margin: 0 0 1rem;
+}
+
+.detail__chat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 0 0 1rem;
 }
 

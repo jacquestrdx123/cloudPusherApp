@@ -46,7 +46,10 @@ onBackgroundMessage(messaging, (payload) => {
       icon: '/favicon.png',
       badge: '/favicon.png',
       ...(image ? { image } : {}),
-      tag: payload.data?.push_notification_id ?? String(Date.now()),
+      tag:
+        data.type === 'chat'
+          ? `chat-${data.conversation_id}`
+          : (payload.data?.push_notification_id ?? String(Date.now())),
       data: payload.data,
       silent: false,
     } as NotificationOptions)
@@ -55,6 +58,10 @@ onBackgroundMessage(messaging, (payload) => {
 })
 
 function notificationDeepLink(data: Record<string, unknown> | undefined): string {
+  if (data?.type === 'chat' && data.company_slug && data.conversation_id) {
+    return `/tabs/chats/${encodeURIComponent(String(data.company_slug))}/${encodeURIComponent(String(data.conversation_id))}`
+  }
+
   const pushId = data?.push_notification_id
 
   if (pushId === undefined || pushId === null || pushId === '') {

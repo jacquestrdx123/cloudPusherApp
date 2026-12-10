@@ -40,6 +40,14 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/views/NotificationDetailPage.vue'),
       },
       {
+        path: 'chats',
+        component: () => import('@/views/ChatsPage.vue'),
+      },
+      {
+        path: 'chats/:company/:id',
+        component: () => import('@/views/ConversationPage.vue'),
+      },
+      {
         path: 'compose',
         component: () => import('@/views/ComposePage.vue'),
       },

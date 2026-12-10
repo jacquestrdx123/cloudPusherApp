@@ -84,12 +84,62 @@ function setPushHandlers(onReceived: PushHandler, onOpened?: PushHandler): void 
   }
 }
 
+let chatReceivedHandler: PushHandler | null = null
+let chatOpenedHandler: PushHandler | null = null
+let activeChatId: string | null = null
+
+/** Chat pushes carry `type: "chat"` and never enter the notification inbox. */
+export function isChatPush(payload: PushPayload): boolean {
+  return payload.data.type === 'chat'
+}
+
+/** Chat pushes are routed to these handlers instead of the inbox handlers. */
+export function setChatPushHandlers(onReceived: PushHandler, onOpened: PushHandler): void {
+  chatReceivedHandler = onReceived
+  chatOpenedHandler = onOpened
+}
+
+/** The conversation on screen; its pushes stay silent because the messages appear live. */
+export function setActiveChat(conversationId: number | null): void {
+  activeChatId = conversationId === null ? null : String(conversationId)
+}
+
+function isForActiveChat(payload: PushPayload): boolean {
+  return (
+    isChatPush(payload) &&
+    activeChatId !== null &&
+    String(payload.data.conversation_id) === activeChatId
+  )
+}
+
 async function dispatchReceived(payload: PushPayload): Promise<void> {
+  if (isChatPush(payload)) {
+    await chatReceivedHandler?.(payload)
+
+    return
+  }
+
   await pushReceivedHandler?.(payload)
 }
 
 async function dispatchOpened(payload: PushPayload): Promise<void> {
+  if (isChatPush(payload)) {
+    await chatOpenedHandler?.(payload)
+
+    return
+  }
+
   await pushOpenedHandler?.(payload)
+}
+
+/** Sound and banner for a push that arrives while the app is open. */
+async function alertForeground(payload: PushPayload, soundEnabled: boolean): Promise<void> {
+  if (isForActiveChat(payload)) {
+    return
+  }
+
+  await playNotificationSound(soundEnabled)
+  await showForegroundNotification(payload)
 }
 
 function parsePushData(
@@ -175,7 +225,9 @@ async function showForegroundNotification(payload: PushPayload): Promise<void> {
     // `image` renders a large hero picture below the text on supporting
     // browsers (Chrome/Edge/Android). Unsupported browsers ignore it.
     ...(mediaUrl ? { image: mediaUrl } : {}),
-    tag: String(payload.data.push_notification_id ?? Date.now()),
+    tag: isChatPush(payload)
+      ? `chat-${String(payload.data.conversation_id)}`
+      : String(payload.data.push_notification_id ?? Date.now()),
     data: payload.data,
   }
 
@@ -255,8 +307,7 @@ async function registerNativePush(settings: AppSettings): Promise<string> {
     async (notification: PushNotificationSchema) => {
       const payload = payloadFromNative(notification)
 
-      await playNotificationSound(settings.soundEnabled)
-      await showForegroundNotification(payload)
+      await alertForeground(payload, settings.soundEnabled)
       await dispatchReceived(payload)
     },
   )
@@ -266,7 +317,10 @@ async function registerNativePush(settings: AppSettings): Promise<string> {
     async (action) => {
       const payload = payloadFromNative(action.notification)
 
-      await dispatchReceived(payload)
+      if (!isChatPush(payload)) {
+        await dispatchReceived(payload)
+      }
+
       await dispatchOpened(payload)
     },
   )
@@ -343,8 +397,7 @@ async function registerWebPush(settings: AppSettings): Promise<string> {
         data: parsePushData(rawData),
       }
 
-      await playNotificationSound(settings.soundEnabled)
-      await showForegroundNotification(payload)
+      await alertForeground(payload, settings.soundEnabled)
       await dispatchReceived(payload)
     })
     pushLog('foreground onMessage handler bound')
