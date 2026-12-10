@@ -69,6 +69,14 @@ your device. Your inbox syncs with the server on every launch.
 
 cloudPusher requires an account with a cloudPusher-powered backend.
 
+## What's New (v1.2)
+```
+New Chats tab: message a colleague one-to-one or chat with your group.
+Ticks show when a message is sent, delivered and read.
+Reply to or forward a notification into a chat, or add one from inside a chat.
+Show or hide your password while typing it.
+```
+
 ## What's New (v1.1)
 ```
 In-app sign in and registration, clearer connection errors, and account
@@ -101,6 +109,12 @@ SIGN IN
 INBOX
 4. The Inbox lists sample notifications sent to the Demo Company. Pull down to refresh.
 5. Tap a notification to open its detail view. "Welcome to cloudPusher" includes an image.
+
+CHATS (new in 1.2)
+A. Open the Chats tab and tap New chat (top right). Choose "Sam Colleague" to open a one-to-one chat.
+B. Type a message and tap the send button. One tick means sent, two ticks delivered, two blue ticks read. Tap your own message to see who has received and read it.
+C. Tap the bell button next to the message box to add one of your Inbox notifications to the chat.
+D. From the Inbox, open a notification and tap "Forward to chat" to share it in a chat. Notifications sent by a colleague also offer "Reply in chat".
 
 SEND
 6. Open the Send tab.

@@ -27,6 +27,24 @@ Support: https://cloud-pusher-api.heartbeatnetworks.com/support
 
 ---
 
+## Release 1.2 (Chats)
+
+Built on 10 December 2026 from `release/1.2`: Android `versionCode 3` /
+`versionName 1.2`, iOS 1.2 build 6. The chat backend is already live.
+
+- **Android**: upload `cloudpusher-1.2.aab` as a new release on the closed testing
+  track in Play Console. It replaces 1.1 for testers.
+- **iOS**: in Xcode → Window → Organizer, select "cloudPusher 1.2 (6)" →
+  **Distribute App** → App Store Connect. Create version 1.2 in App Store Connect
+  once 1.1 has been approved, select build 6, and paste "What's New (v1.2)" and the
+  updated App Review notes from [store-listing-metadata.md](store-listing-metadata.md).
+- Before submitting, test on a real iPhone and Android phone: tap a chat push to
+  open the conversation, and receive a chat push while the app is open.
+- The Demo Company has no user group, so reviewers only see one-to-one chats.
+  Add a group in the admin panel if group chat should be reviewable.
+
+---
+
 ## App Review resubmission (1.1 build 4)
 
 **Status: resubmitted on 10 November 2026, waiting for review.**
