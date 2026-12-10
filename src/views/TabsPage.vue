@@ -15,7 +15,7 @@
         </ion-tab-button>
         <ion-tab-button tab="compose" href="/tabs/compose">
           <ion-icon :icon="paperPlaneOutline" />
-          <ion-label>Send</ion-label>
+          <ion-label>Push</ion-label>
         </ion-tab-button>
         <ion-tab-button v-if="isCompanyAdmin" tab="approvals" href="/tabs/approvals">
           <ion-icon :icon="checkmarkCircleOutline" />
