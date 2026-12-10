@@ -117,14 +117,14 @@ C. Tap the bell button next to the message box to add one of your Inbox notifica
 D. From the Inbox, open a notification and tap "Forward to chat" to share it in a chat. Notifications sent by a colleague also offer "Reply in chat".
 
 SEND
-6. Open the Send tab.
+6. Open the Push tab.
 7. Choose People, Group, or Everyone. For People, select "Sam Colleague" (Account 2) and yourself from the list.
 8. Enter a Title and a Message, then tap the send button.
 9. A confirmation such as "Message sent to 2 people" appears. Open the Inbox tab and tap the refresh button to see the message arrive.
 
 APPROVALS (ONBOARDING TEAM MEMBERS)
 10. Open the Approvals tab. It is shown to company admins only, so use Account 1.
-11. A pending registration from "Jordan Applicant" is listed. Tap Approve or Reject. Once approved, Jordan appears in the Send tab's list of people.
+11. A pending registration from "Jordan Applicant" is listed. Tap Approve or Reject. Once approved, Jordan appears in the Push tab's list of people.
 12. To invite a new team member, enter a Full name, Mobile number, and E-mail in the Add member form and tap Add member.
 
 SETTINGS AND ACCOUNT DELETION
@@ -166,13 +166,13 @@ NOT for tracking, NOT for advertising):
 Suggested screens:
 1. Inbox with a few notifications (shows unread badges)
 2. A rich notification detail (image + content)
-3. Send — composing a message to a group
+3. Push — composing a message to a group
 4. Settings (preferences toggles)
 
 Caption ideas (optional):
 1. Inbox — "Every alert, one inbox."
 2. Notification — "Rich notifications with images & actions."
-3. Send — "Message your whole team in seconds."
+3. Push — "Message your whole team in seconds."
 4. Settings — "Your devices, your preferences."
 
 ## Release notes history
@@ -207,7 +207,7 @@ ONCE INSTALLED
 - You should start receiving notifications in your inbox.
 
 What to check: registration + approval, receiving a push, opening a notification with
-an image, sending a message from the Send tab, and the sound toggle in Settings.
+an image, sending a message from the Push tab, and the sound toggle in Settings.
 
 Reply here with any issues — screenshots welcome. Thanks for testing!
 ```
