@@ -62,7 +62,9 @@
                   type="password"
                   autocomplete="new-password"
                   :disabled="busy"
-                />
+                >
+                  <ion-input-password-toggle slot="end" />
+                </ion-input>
               </ion-item>
               <ion-item>
                 <ion-input
@@ -72,7 +74,9 @@
                   type="password"
                   autocomplete="new-password"
                   :disabled="busy"
-                />
+                >
+                  <ion-input-password-toggle slot="end" />
+                </ion-input>
               </ion-item>
             </ion-list>
 
@@ -111,6 +115,7 @@ import {
   IonButton,
   IonContent,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonList,
   IonPage,
