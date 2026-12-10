@@ -27,6 +27,8 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
+      // Registered from src/main.ts so the installed Android/iOS app can skip it.
+      injectRegister: false,
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'sounds/notification.mp3'],
       manifest: {
         name: 'cloudPusher',

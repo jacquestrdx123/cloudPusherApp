@@ -5,57 +5,71 @@ import { initializeApp } from 'firebase/app'
 import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw'
 import firebaseJson from '../firebase.json'
 import { extractMediaUrl } from './services/media'
+import { isNativeShellLocation, retireServiceWorker } from './services/serviceWorkerLifecycle'
 
 declare let self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<string | { url: string; revision: string | null }>
 }
 
-cleanupOutdatedCaches()
-precacheAndRoute(self.__WB_MANIFEST)
-void self.skipWaiting()
-clientsClaim()
+/** The browser build: offline caching, web push and notification clicks. */
+function startWebServiceWorker(): void {
+  cleanupOutdatedCaches()
+  precacheAndRoute(self.__WB_MANIFEST)
+  void self.skipWaiting()
+  clientsClaim()
 
-const firebaseApp = initializeApp({
-  apiKey: firebaseJson.apiKey,
-  authDomain: firebaseJson.authDomain,
-  projectId: firebaseJson.projectId,
-  storageBucket: firebaseJson.storageBucket,
-  messagingSenderId: firebaseJson.messagingSenderId,
-  appId: firebaseJson.appId,
-  measurementId: firebaseJson.measurementId,
-})
+  const firebaseApp = initializeApp({
+    apiKey: firebaseJson.apiKey,
+    authDomain: firebaseJson.authDomain,
+    projectId: firebaseJson.projectId,
+    storageBucket: firebaseJson.storageBucket,
+    messagingSenderId: firebaseJson.messagingSenderId,
+    appId: firebaseJson.appId,
+    measurementId: firebaseJson.measurementId,
+  })
 
-const messaging = getMessaging(firebaseApp)
+  const messaging = getMessaging(firebaseApp)
 
-console.info('[push-sw] service worker loaded, FCM background handler registered')
+  console.info('[push-sw] service worker loaded, FCM background handler registered')
 
-onBackgroundMessage(messaging, (payload) => {
-  console.info('[push-sw] background message received', payload)
+  onBackgroundMessage(messaging, (payload) => {
+    console.info('[push-sw] background message received', payload)
 
-  // The backend sends data-only messages for web so the browser doesn't
-  // auto-display a duplicate; title/body live in `data` (notification block is
-  // native-Android only).
-  const data = payload.data ?? {}
-  const title = data.title ?? payload.notification?.title ?? 'Notification'
-  const body = data.body ?? payload.notification?.body ?? ''
-  const image = extractMediaUrl(data)
+    // The backend sends data-only messages for web so the browser doesn't
+    // auto-display a duplicate; title/body live in `data` (notification block is
+    // native-Android only).
+    const data = payload.data ?? {}
+    const title = data.title ?? payload.notification?.title ?? 'Notification'
+    const body = data.body ?? payload.notification?.body ?? ''
+    const image = extractMediaUrl(data)
 
-  self.registration
-    .showNotification(title, {
-      body,
-      icon: '/favicon.png',
-      badge: '/favicon.png',
-      ...(image ? { image } : {}),
-      tag:
-        data.type === 'chat'
-          ? `chat-${data.conversation_id}`
-          : (payload.data?.push_notification_id ?? String(Date.now())),
-      data: payload.data,
-      silent: false,
-    } as NotificationOptions)
-    .then(() => console.info('[push-sw] background notification shown:', title))
-    .catch((error) => console.error('[push-sw] failed to show notification', error))
-})
+    self.registration
+      .showNotification(title, {
+        body,
+        icon: '/favicon.png',
+        badge: '/favicon.png',
+        ...(image ? { image } : {}),
+        tag:
+          data.type === 'chat'
+            ? `chat-${data.conversation_id}`
+            : (payload.data?.push_notification_id ?? String(Date.now())),
+        data: payload.data,
+        silent: false,
+      } as NotificationOptions)
+      .then(() => console.info('[push-sw] background notification shown:', title))
+      .catch((error) => console.error('[push-sw] failed to show notification', error))
+  })
+
+  self.addEventListener('notificationclick', (event) => {
+    console.info('[push-sw] notification clicked', event.notification?.tag)
+    event.notification.close()
+
+    const data = (event.notification.data ?? {}) as Record<string, unknown>
+    const url = notificationDeepLink(data)
+
+    event.waitUntil(openOrFocusDeepLink(url))
+  })
+}
 
 function notificationDeepLink(data: Record<string, unknown> | undefined): string {
   if (data?.type === 'chat' && data.company_slug && data.conversation_id) {
@@ -101,12 +115,15 @@ async function openOrFocusDeepLink(url: string): Promise<void> {
   await self.clients.openWindow(url)
 }
 
-self.addEventListener('notificationclick', (event) => {
-  console.info('[push-sw] notification clicked', event.notification?.tag)
-  event.notification.close()
-
-  const data = (event.notification.data ?? {}) as Record<string, unknown>
-  const url = notificationDeepLink(data)
-
-  event.waitUntil(openOrFocusDeepLink(url))
-})
+if (isNativeShellLocation(self.location)) {
+  // Inside the installed app an older version registered this worker. Take
+  // over at once and remove it, so the app shows the screens it shipped with.
+  self.addEventListener('install', () => {
+    void self.skipWaiting()
+  })
+  self.addEventListener('activate', (event) => {
+    event.waitUntil(retireServiceWorker(self))
+  })
+} else {
+  startWebServiceWorker()
+}
